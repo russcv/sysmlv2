@@ -115,18 +115,57 @@ handler.list_parts()
 #    pump.satisfied_requirements → ["REQ-001"]
 
 # ============================================================================
+# SYSML EXPORTER - Export model to .sysml v2 files
+# ============================================================================
+
+from sysml_parser import SysMLExporter
+
+# Create exporter with project name
+exporter = SysMLExporter(project_name="CoolingSystem")
+
+# Export handler to .sysml file
+exporter.export_handler_to_sysml(handler, "cooling_system.sysml")
+
+# Export to string (no file written)
+sysml_content = exporter.export_to_string(handler)
+
+# The generated .sysml file contains:
+#   - Part definitions with types and properties
+#   - Requirement definitions with descriptions
+#   - Many-to-one satisfaction relationships
+#   - Summary relationship mappings
+
+# Example output:
+# package CoolingSystem {
+#   part Pump {
+#     type: Component;
+#     properties { capacity: "50L"; }
+#     satisfies { REQ-001; REQ-002; }
+#   }
+#   requirement REQ-001 "Cooling System" {
+#     doc: "...";
+#     satisfied_by { Pump; Reservoir; }
+#   }
+#   relationships {
+#     REQ-001 satisfied_by [Pump, Reservoir];
+#   }
+# }
+
+# ============================================================================
 # NEXT STEPS - PLACEHOLDER MODULES
 # ============================================================================
 
-# sysml_parser/ - Parse .sysml v2 files
+# sysml_parser/ - Parse .sysml v2 files (INCOMPLETE)
 #   from sysml_parser import SysMLParser
 #   parser = SysMLParser()
 #   model = parser.parse("project.sysml")
+#
+#   Note: SysMLExporter is complete. Parser is next.
 
-# output/ - Generate Markdown from model
+# output/ - Generate Markdown from model (NOT STARTED)
 #   from output import MarkdownExporter
 #   exporter = MarkdownExporter(model)
 #   exporter.export_to_file("project.md")
 
-# tests/ - Unit and integration tests
+# tests/ - Unit and integration tests (NOT STARTED)
 #   pytest tests/

@@ -3,11 +3,13 @@
 
 from input_handler import RequirementInputHandler
 from model import Part, Requirement
+from sysml_parser import SysMLExporter
 
 
 def main() -> None:
     """Main entry point for the SysML v2 Model Creator CLI."""
     handler = RequirementInputHandler()
+    exporter = SysMLExporter(project_name="SysMLModel")
     
     print("\n" + "="*60)
     print("SysML v2 Model Creator")
@@ -22,10 +24,11 @@ def main() -> None:
         print("3. List all requirements")
         print("4. List all parts")
         print("5. Connect requirement to part")
-        print("6. Exit")
+        print("6. Export to .sysml file")
+        print("7. Exit")
         print("-"*60)
         
-        choice = input("Select an option (1-6): ").strip()
+        choice = input("Select an option (1-7): ").strip()
         
         if choice == "1":
             try:
@@ -127,11 +130,42 @@ def main() -> None:
                 print(f"\n⚠️  Requirement already connected to part")
         
         elif choice == "6":
+            try:
+                project_name = input("\nEnter project name (for SysML package): ").strip()
+                if not project_name:
+                    project_name = "SysMLModel"
+                
+                filename = input("Enter output filename (without .sysml): ").strip()
+                if not filename:
+                    filename = project_name.replace(" ", "_")
+                
+                filepath = f"{filename}.sysml"
+                
+                exporter = SysMLExporter(project_name=project_name)
+                exporter.export_handler_to_sysml(handler, filepath)
+                print(f"\n✓ Model exported to '{filepath}'")
+                
+                # Optionally display the content
+                show_content = input("Display exported content? (y/n): ").strip().lower()
+                if show_content == 'y':
+                    content = exporter.export_to_string(handler)
+                    print("\n" + "="*60)
+                    print("EXPORTED .sysml CONTENT")
+                    print("="*60)
+                    print(content)
+                    print("="*60)
+            
+            except IOError as e:
+                print(f"\n❌ Error writing file: {e}")
+            except Exception as e:
+                print(f"\n❌ Error: {e}")
+        
+        elif choice == "7":
             print("\nGoodbye!")
             break
         
         else:
-            print("❌ Invalid choice. Please select 1-6")
+            print("❌ Invalid choice. Please select 1-7")
 
 
 if __name__ == "__main__":
