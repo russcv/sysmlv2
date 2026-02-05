@@ -38,25 +38,24 @@ class SysMLExporter:
         lines.append(f"package {self.project_name} {{")
         lines.append("")
         
-        # Export parts
+        # Export part definitions (reusable types)
         if handler.parts:
-            lines.append("  // Parts and Components")
+            lines.append("    // Definitions (Reusable Types)")
             for part_name, part in handler.parts.items():
-                lines.extend(self._export_part(part, indent=2))
+                lines.extend(self._export_part_definition(part, indent=4))
             lines.append("")
         
-        # Export requirements
+        # Export requirement definitions
         if handler.requirements:
-            lines.append("  // Requirements")
+            lines.append("    // Requirements Definitions")
             for req_id, requirement in handler.requirements.items():
-                lines.extend(self._export_requirement(requirement, indent=2))
+                lines.extend(self._export_requirement_definition(requirement, indent=4))
             lines.append("")
         
-        # Export relationships
-        if handler.requirements or handler.parts:
-            lines.append("  // Requirement-to-Part Mappings")
-            lines.extend(self._export_relationships(handler, indent=2))
-            lines.append("")
+        # Export system usage with instances
+        lines.append("    // System Usage and Satisfaction")
+        lines.extend(self._export_system_usage(handler, indent=4))
+        lines.append("")
         
         # Package footer
         lines.append("}")
@@ -73,6 +72,87 @@ class SysMLExporter:
         content = "\n".join(lines)
         with open(filepath, "w") as f:
             f.write(content)
+    
+    def _export_part_definition(self, part: Part, indent: int = 0) -> List[str]:
+        """Generate SysML part definition (reusable type).
+        
+        Args:
+            part: The Part object to export as a definition
+            indent: Number of spaces for indentation
+            
+        Returns:
+            List of lines representing the part definition
+        """
+        lines: List[str] = []
+        ind = " " * indent
+        
+        lines.append(f"{ind}part def {part.name} {{")
+        
+        # Export properties as attributes (without values)
+        if part.properties:
+            for key in part.properties.keys():
+                lines.append(f"{ind}    attribute {key};")
+        
+        lines.append(f"{ind}}}")
+        lines.append("")
+        return lines
+    
+    def _export_requirement_definition(self, requirement: Requirement, indent: int = 0) -> List[str]:
+        """Generate SysML requirement definition.
+        
+        Args:
+            requirement: The Requirement object to export as a definition
+            indent: Number of spaces for indentation
+            
+        Returns:
+            List of lines representing the requirement definition
+        """
+        lines: List[str] = []
+        ind = " " * indent
+        
+        lines.append(f"{ind}requirement def {requirement.requirement_id} {{")
+        lines.append(f'{ind}    doc /* {requirement.description} */')
+        lines.append(f"{ind}}}")
+        lines.append("")
+        return lines
+    
+    def _export_system_usage(self, handler: RequirementInputHandler, indent: int = 0) -> List[str]:
+        """Generate system usage with part instances and satisfactions.
+        
+        Args:
+            handler: The RequirementInputHandler with model data
+            indent: Number of spaces for indentation
+            
+        Returns:
+            List of lines representing the system usage
+        """
+        lines: List[str] = []
+        ind = " " * indent
+        
+        # Create a system part that contains all parts - use camelCase
+        # Convert package name (PascalCase) to camelCase for system instance
+        system_name = self.project_name[0].lower() + self.project_name[1:] if len(self.project_name) > 0 else "system"
+        lines.append(f"{ind}part {system_name} {{")
+        
+        # Export part instances
+        for part_name, part in handler.parts.items():
+            lines.append(f"{ind}    part {part_name.lower()} : {part.name} {{")
+            
+            # Export satisfy statements for requirements
+            if part.satisfied_requirements:
+                for req_id in part.satisfied_requirements:
+                    lines.append(f"{ind}        satisfy {req_id};")
+            
+            # Export property values (skip None values)
+            if part.properties:
+                for key, value in part.properties.items():
+                    if value is not None:  # Skip None values
+                        lines.append(f'{ind}        attribute {key} = "{value}";')
+            
+            lines.append(f"{ind}    }}")
+        
+        lines.append(f"{ind}}}")
+        return lines
     
     def _export_part(self, part: Part, indent: int = 0) -> List[str]:
         """Generate SysML definition for a part.
@@ -187,25 +267,23 @@ class SysMLExporter:
         lines.append(f"package {self.project_name} {{")
         lines.append("")
         
-        # Export parts
+        # Export part definitions (reusable types)
         if handler.parts:
-            lines.append("  // Parts and Components")
+            lines.append("    // Definitions (Reusable Types)")
             for part_name, part in handler.parts.items():
-                lines.extend(self._export_part(part, indent=2))
-            lines.append("")
+                lines.extend(self._export_part_definition(part, indent=4))
         
-        # Export requirements
+        # Export requirement definitions
         if handler.requirements:
-            lines.append("  // Requirements")
+            lines.append("    // Requirements Definitions")
             for req_id, requirement in handler.requirements.items():
-                lines.extend(self._export_requirement(requirement, indent=2))
+                lines.extend(self._export_requirement_definition(requirement, indent=4))
             lines.append("")
         
-        # Export relationships
-        if handler.requirements or handler.parts:
-            lines.append("  // Requirement-to-Part Mappings")
-            lines.extend(self._export_relationships(handler, indent=2))
-            lines.append("")
+        # Export system usage with instances
+        lines.append("    // System Usage and Satisfaction")
+        lines.extend(self._export_system_usage(handler, indent=4))
+        lines.append("")
         
         # Package footer
         lines.append("}")

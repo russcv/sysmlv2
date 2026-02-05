@@ -1,71 +1,57 @@
 package CoolingSystem {
 
-  // Parts and Components
-  part Pump {
-    type: Component;
-    properties {
-      capacity: "50L";
-      voltage: "12V";
+    // Definitions (Reusable Types)
+    part def Pump {
+        attribute capacity;
+        attribute voltage;
     }
-    satisfies {
-      REQ-001;
-      REQ-002;
-    }
-  }
-  part Motor {
-    type: Component;
-    properties {
-      power: "100W";
-      rpm: "3000";
-    }
-    satisfies {
-      REQ-003;
-    }
-  }
-  part Reservoir {
-    type: Assembly;
-    properties {
-      volume: "100L";
-    }
-    satisfies {
-      REQ-001;
-      REQ-004;
-    }
-  }
 
-  // Requirements
-  requirement REQ-001 "Cooling System" {
-    doc: "Provide cooling fluid circulation through the system";
-    satisfied_by {
-      Pump;
-      Reservoir;
+    part def Motor {
+        attribute power;
+        attribute rpm;
     }
-  }
-  requirement REQ-002 "Pressure Control" {
-    doc: "Maintain system pressure between 20-30 PSI";
-    satisfied_by {
-      Pump;
-    }
-  }
-  requirement REQ-003 "Drive System" {
-    doc: "Provide motor power for fluid circulation";
-    satisfied_by {
-      Motor;
-    }
-  }
-  requirement REQ-004 "Thermal Storage" {
-    doc: "Store cooling fluid at optimal temperature";
-    satisfied_by {
-      Reservoir;
-    }
-  }
 
-  // Requirement-to-Part Mappings
-  relationships {
-    REQ-001 satisfied_by [Pump, Reservoir];
-    REQ-002 satisfied_by [Pump];
-    REQ-003 satisfied_by [Motor];
-    REQ-004 satisfied_by [Reservoir];
-  }
+    part def Reservoir {
+        attribute volume;
+    }
+
+
+    // Requirements Definitions
+    requirement def REQ-001 {
+        doc /* Provide cooling fluid circulation through the system */
+    }
+
+    requirement def REQ-002 {
+        doc /* Maintain system pressure between 20-30 PSI */
+    }
+
+    requirement def REQ-003 {
+        doc /* Provide motor power for fluid circulation */
+    }
+
+    requirement def REQ-004 {
+        doc /* Store cooling fluid at optimal temperature */
+    }
+
+
+    // System Usage and Satisfaction
+    part coolingSystem {
+        part pump : Pump {
+            satisfy REQ-001;
+            satisfy REQ-002;
+            attribute capacity = "50L";
+            attribute voltage = "12V";
+        }
+        part motor : Motor {
+            satisfy REQ-003;
+            attribute power = "100W";
+            attribute rpm = "3000";
+        }
+        part reservoir : Reservoir {
+            satisfy REQ-001;
+            satisfy REQ-004;
+            attribute volume = "100L";
+        }
+    }
 
 }
