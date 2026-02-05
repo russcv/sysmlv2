@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Integration test - Complete workflow: Create model → Export to .sysml."""
 
+import os
 from input_handler import RequirementInputHandler
 from model import Part, Assembly
 from sysml_parser import SysMLExporter
@@ -96,7 +97,7 @@ def test_complete_workflow() -> None:
     print("STEP 3: Exporting to .sysml Format")
     print("-"*70 + "\n")
     
-    exporter = SysMLExporter(project_name="VehicleSystem")
+    exporter = SysMLExporter(project_name="VehicleSystem", output_dir="project")
     
     # Show string output first
     sysml_content = exporter.export_to_string(handler)
@@ -106,7 +107,7 @@ def test_complete_workflow() -> None:
     # Export to file
     output_file = "vehicle_system.sysml"
     exporter.export_handler_to_sysml(handler, output_file)
-    print(f"✓ Exported to '{output_file}'")
+    print(f"✓ Exported to 'project/{output_file}'")
     
     # ========================================================================
     # STEP 4: VERIFY FILE
@@ -116,11 +117,11 @@ def test_complete_workflow() -> None:
     print("-"*70 + "\n")
     
     try:
-        with open(output_file, "r") as f:
+        with open(os.path.join("project", output_file), "r") as f:
             content = f.read()
         
         lines = content.split("\n")
-        print(f"✓ File exists: '{output_file}'")
+        print(f"✓ File exists: 'project/{output_file}'")
         print(f"✓ File size: {len(content)} bytes")
         print(f"✓ File lines: {len(lines)}")
         

@@ -10,11 +10,19 @@ sysmlv2/
 │   └── assembly.py      # Assembly class
 ├── input_handler/       # User input handling
 │   └── __init__.py      # RequirementInputHandler class
-├── sysml_parser/        # (Coming soon) .sysml file parser
+├── sysml_parser/        # SysML v2 export/parse
+│   ├── exporter.py      # SysMLExporter - export to .sysml format
+│   └── __init__.py
+├── project/             # Generated .sysml model files (output folder)
+│   ├── motorTest.sysml
+│   ├── test_cooling_system.sysml
+│   └── vehicle_system.sysml
 ├── output/              # (Coming soon) Markdown exporter
 ├── tests/               # Unit and integration tests
 ├── main.py              # Interactive CLI
-├── test_requirements.py # Test script for demonstration
+├── test_requirements.py # Test script for Phase 1
+├── test_sysml_exporter.py # Test script for Phase 2
+├── test_complete_workflow.py # End-to-end test
 ├── requirements.txt     # Python dependencies
 └── .github/
     └── copilot-instructions.md  # AI agent guidelines

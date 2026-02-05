@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Test script for SysML v2 exporter."""
 
+import os
 from input_handler import RequirementInputHandler
 from model import Part
 from sysml_parser import SysMLExporter
@@ -61,7 +62,7 @@ def test_sysml_exporter() -> None:
     print("EXPORTING TO SysML v2 FORMAT")
     print("="*60)
     
-    exporter = SysMLExporter(project_name="CoolingSystem")
+    exporter = SysMLExporter(project_name="CoolingSystem", output_dir="project")
     sysml_content = exporter.export_to_string(handler)
     
     print("\n" + sysml_content)
@@ -70,12 +71,12 @@ def test_sysml_exporter() -> None:
     print("\n" + "="*60)
     output_file = "test_cooling_system.sysml"
     exporter.export_handler_to_sysml(handler, output_file)
-    print(f"✓ Exported to '{output_file}'")
+    print(f"✓ Exported to 'project/{output_file}'")
     print("="*60)
     
     # Verify file was created
     try:
-        with open(output_file, "r") as f:
+        with open(os.path.join("project", output_file), "r") as f:
             content = f.read()
         print(f"\n✓ File verified: {len(content)} bytes written")
         print(f"\nFile contents:")

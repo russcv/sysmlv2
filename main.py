@@ -141,9 +141,9 @@ def main() -> None:
                 
                 filepath = f"{filename}.sysml"
                 
-                exporter = SysMLExporter(project_name=project_name)
+                exporter = SysMLExporter(project_name=project_name, output_dir="project")
                 exporter.export_handler_to_sysml(handler, filepath)
-                print(f"\n✓ Model exported to '{filepath}'")
+                print(f"\n✓ Model exported to 'project/{filepath}'")
                 
                 # Optionally display the content
                 show_content = input("Display exported content? (y/n): ").strip().lower()

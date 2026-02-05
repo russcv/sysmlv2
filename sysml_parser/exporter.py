@@ -1,5 +1,6 @@
 """SysML v2 file exporter - generates .sysml files from models."""
 
+import os
 from typing import Dict, List, Any, Optional
 from model import Part, Requirement, Assembly
 from input_handler import RequirementInputHandler
@@ -8,13 +9,20 @@ from input_handler import RequirementInputHandler
 class SysMLExporter:
     """Exports model data to SysML v2 file format."""
     
-    def __init__(self, project_name: str = "SysMLProject") -> None:
+    def __init__(self, project_name: str = "SysMLProject", 
+                 output_dir: str = "project") -> None:
         """Initialize the exporter.
         
         Args:
             project_name: Name of the project/package for the SysML file
+            output_dir: Directory where .sysml files will be saved (default: "project")
         """
         self.project_name = project_name
+        self.output_dir = output_dir
+        
+        # Create output directory if it doesn't exist
+        if not os.path.exists(self.output_dir):
+            os.makedirs(self.output_dir)
     
     def export_handler_to_sysml(self, handler: RequirementInputHandler, 
                                 filepath: str) -> None:
@@ -52,6 +60,14 @@ class SysMLExporter:
         
         # Package footer
         lines.append("}")
+        
+        # Ensure output directory exists
+        if not os.path.exists(self.output_dir):
+            os.makedirs(self.output_dir)
+        
+        # If filepath doesn't include directory, save to output_dir
+        if not os.path.dirname(filepath):
+            filepath = os.path.join(self.output_dir, filepath)
         
         # Write to file
         content = "\n".join(lines)
