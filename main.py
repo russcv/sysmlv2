@@ -1,0 +1,141 @@
+#!/usr/bin/env python3
+"""Main CLI for SysML v2 Model Creator."""
+
+from input_handler import RequirementInputHandler
+from model import Part, Requirement
+
+
+def main() -> None:
+    """Main entry point for the SysML v2 Model Creator CLI."""
+    handler = RequirementInputHandler()
+    
+    print("\n" + "="*60)
+    print("SysML v2 Model Creator")
+    print("="*60)
+    
+    while True:
+        print("\n" + "-"*60)
+        print("MAIN MENU")
+        print("-"*60)
+        print("1. Create requirement (with part connections)")
+        print("2. Create part")
+        print("3. List all requirements")
+        print("4. List all parts")
+        print("5. Connect requirement to part")
+        print("6. Exit")
+        print("-"*60)
+        
+        choice = input("Select an option (1-6): ").strip()
+        
+        if choice == "1":
+            try:
+                req_id, req_name, req_desc, connected_parts = handler.collect_requirement_input()
+                req = handler.create_requirement(req_id, req_name, req_desc, connected_parts)
+                print(f"\n✓ Requirement '{req_id}' created successfully!")
+            except ValueError as e:
+                print(f"\n❌ Error: {e}")
+            except KeyboardInterrupt:
+                print("\n  (Cancelled)")
+        
+        elif choice == "2":
+            try:
+                part_name = input("\nEnter part name: ").strip()
+                if not part_name:
+                    print("❌ Part name cannot be empty")
+                    continue
+                
+                part_type = input("Enter part type (e.g., 'Component', 'Assembly'): ").strip()
+                if not part_type:
+                    print("❌ Part type cannot be empty")
+                    continue
+                
+                # Optional properties
+                properties_input = input("Enter properties as key=value pairs (comma-separated, or press Enter to skip): ").strip()
+                properties = {}
+                if properties_input:
+                    try:
+                        for pair in properties_input.split(","):
+                            key, value = pair.split("=")
+                            properties[key.strip()] = value.strip()
+                    except ValueError:
+                        print("❌ Invalid properties format. Use key=value,key=value")
+                        continue
+                
+                part = Part(part_name, part_type, properties)
+                handler.add_part(part)
+                print(f"\n✓ Part '{part_name}' created successfully!")
+            
+            except KeyboardInterrupt:
+                print("\n  (Cancelled)")
+        
+        elif choice == "3":
+            handler.list_requirements()
+        
+        elif choice == "4":
+            handler.list_parts()
+        
+        elif choice == "5":
+            if not handler.requirements:
+                print("\n❌ No requirements available")
+                continue
+            if not handler.parts:
+                print("\n❌ No parts available")
+                continue
+            
+            print("\nAvailable requirements:")
+            for i, req_id in enumerate(handler.requirements.keys(), 1):
+                req = handler.requirements[req_id]
+                print(f"  {i}. [{req_id}] {req.name}")
+            
+            req_idx = input("Select requirement number: ").strip()
+            try:
+                req_idx = int(req_idx) - 1
+                req_ids = list(handler.requirements.keys())
+                if req_idx < 0 or req_idx >= len(req_ids):
+                    print("❌ Invalid selection")
+                    continue
+                selected_req_id = req_ids[req_idx]
+            except ValueError:
+                print("❌ Invalid input")
+                continue
+            
+            print("\nAvailable parts:")
+            for i, part_name in enumerate(handler.parts.keys(), 1):
+                part = handler.parts[part_name]
+                print(f"  {i}. {part_name} ({part.part_type})")
+            
+            part_idx = input("Select part number: ").strip()
+            try:
+                part_idx = int(part_idx) - 1
+                part_names = list(handler.parts.keys())
+                if part_idx < 0 or part_idx >= len(part_names):
+                    print("❌ Invalid selection")
+                    continue
+                selected_part_name = part_names[part_idx]
+            except ValueError:
+                print("❌ Invalid input")
+                continue
+            
+            req = handler.requirements[selected_req_id]
+            part = handler.parts[selected_part_name]
+            
+            if selected_part_name not in req.satisfied_by_parts:
+                req.add_satisfying_part(selected_part_name)
+                part.add_requirement(selected_req_id)
+                print(f"\n✓ Connected requirement [{selected_req_id}] to part [{selected_part_name}]")
+            else:
+                print(f"\n⚠️  Requirement already connected to part")
+        
+        elif choice == "6":
+            print("\nGoodbye!")
+            break
+        
+        else:
+            print("❌ Invalid choice. Please select 1-6")
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except KeyboardInterrupt:
+        print("\n\nInterrupted by user. Exiting...")

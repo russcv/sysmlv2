@@ -1,0 +1,7 @@
+# SysML v2 Model Creator - Python Dependencies
+# Minimal dependencies - building from scratch
+
+# No external dependencies required for core functionality
+# Optional for future use:
+# pytest>=7.0  # For testing
+# pyyaml>=6.0  # For YAML parsing if .sysml uses YAML syntax
