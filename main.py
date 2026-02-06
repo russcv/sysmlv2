@@ -3,13 +3,14 @@
 
 from input_handler import RequirementInputHandler
 from model import Part, Requirement
-from sysml_parser import SysMLExporter
+from sysml_parser import SysMLExporter, MarkdownExporter
 
 
 def main() -> None:
     """Main entry point for the SysML v2 Model Creator CLI."""
     handler = RequirementInputHandler()
     exporter = SysMLExporter(project_name="SysMLModel")
+    md_exporter = MarkdownExporter(project_name="SysMLModel")
     
     print("\n" + "="*60)
     print("SysML v2 Model Creator")
@@ -25,10 +26,11 @@ def main() -> None:
         print("4. List all parts")
         print("5. Connect requirement to part")
         print("6. Export to .sysml file")
-        print("7. Exit")
+        print("7. Export to .md file (Markdown)")
+        print("8. Exit")
         print("-"*60)
         
-        choice = input("Select an option (1-7): ").strip()
+        choice = input("Select an option (1-8): ").strip()
         
         if choice == "1":
             try:
@@ -161,11 +163,42 @@ def main() -> None:
                 print(f"\n❌ Error: {e}")
         
         elif choice == "7":
+            try:
+                project_name = input("\nEnter project name (for Markdown title): ").strip()
+                if not project_name:
+                    project_name = "SysML Project"
+                
+                filename = input("Enter output filename (without .md): ").strip()
+                if not filename:
+                    filename = project_name.replace(" ", "_")
+                
+                filepath = f"{filename}.md"
+                
+                md_exporter = MarkdownExporter(project_name=project_name, output_dir="output")
+                md_exporter.export_to_markdown(handler, filepath)
+                print(f"\n✓ Model exported to 'output/{filepath}'")
+                
+                # Optionally display the content
+                show_content = input("Display exported content? (y/n): ").strip().lower()
+                if show_content == 'y':
+                    content = md_exporter.generate_markdown(handler)
+                    print("\n" + "="*60)
+                    print("EXPORTED MARKDOWN CONTENT")
+                    print("="*60)
+                    print(content)
+                    print("="*60)
+            
+            except IOError as e:
+                print(f"\n❌ Error writing file: {e}")
+            except Exception as e:
+                print(f"\n❌ Error: {e}")
+        
+        elif choice == "8":
             print("\nGoodbye!")
             break
         
         else:
-            print("❌ Invalid choice. Please select 1-7")
+            print("❌ Invalid choice. Please select 1-8")
 
 
 if __name__ == "__main__":
