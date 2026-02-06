@@ -1,14 +1,29 @@
 #!/usr/bin/env python3
 """Main CLI for SysML v2 Model Creator."""
 
+from typing import Optional
+import argparse
+
 from input_handler import RequirementInputHandler
 from model import Part, Requirement
-from sysml_parser import SysMLExporter, MarkdownExporter
+from sysml_parser import SysMLExporter, MarkdownExporter, load_sysml
 
 
-def main() -> None:
-    """Main entry point for the SysML v2 Model Creator CLI."""
-    handler = RequirementInputHandler()
+def main(load_path: Optional[str] = None) -> None:
+    """Main entry point for the SysML v2 Model Creator CLI.
+
+    Args:
+        load_path: Optional path to a .sysml file to preload into the handler
+    """
+    if load_path:
+        try:
+            handler = load_sysml(load_path)
+            print(f"\n✓ Loaded model from '{load_path}' — {len(handler.parts)} parts, {len(handler.requirements)} requirements")
+        except Exception as e:
+            print(f"\n❌ Failed to load '{load_path}': {e}")
+            handler = RequirementInputHandler()
+    else:
+        handler = RequirementInputHandler()
     exporter = SysMLExporter(project_name="SysMLModel")
     md_exporter = MarkdownExporter(project_name="SysMLModel")
     
@@ -27,10 +42,11 @@ def main() -> None:
         print("5. Connect requirement to part")
         print("6. Export to .sysml file")
         print("7. Export to .md file (Markdown)")
-        print("8. Exit")
+        print("8. Load .sysml file")
+        print("9. Exit")
         print("-"*60)
         
-        choice = input("Select an option (1-8): ").strip()
+        choice = input("Select an option (1-9): ").strip()
         
         if choice == "1":
             try:
@@ -194,6 +210,19 @@ def main() -> None:
                 print(f"\n❌ Error: {e}")
         
         elif choice == "8":
+            # Interactive load
+            fp = input("\nEnter path to .sysml file to load: ").strip()
+            if not fp:
+                print("\n⚠️  No file provided")
+                continue
+            try:
+                handler = load_sysml(fp)
+                print(f"\n✓ Loaded model from '{fp}' — {len(handler.parts)} parts, {len(handler.requirements)} requirements")
+            except Exception as e:
+                print(f"\n❌ Failed to load '{fp}': {e}")
+            continue
+
+        elif choice == "9":
             print("\nGoodbye!")
             break
         

@@ -2,5 +2,6 @@
 
 from .exporter import SysMLExporter
 from .markdown_exporter import MarkdownExporter
+from .loader import load_sysml
 
-__all__ = ["SysMLExporter", "MarkdownExporter"]
+__all__ = ["SysMLExporter", "MarkdownExporter", "load_sysml"]
